@@ -1,0 +1,9 @@
+{#
+  Спиннер на базе lucide-иконки loader-2 из спрайта (partials/_icon_sprite.html,
+  включается в base.html). Использование: {% from "partials/_spinner.html" import spinner %}
+                 {{ spinner('w-4 h-4') }}
+  Анимация — utility animate-spin (собирается Tailwind CLI в app.css).
+#}
+{% macro spinner(classes="w-4 h-4") -%}
+<svg aria-hidden="true" class="animate-spin {{ classes }} inline-flex flex-shrink-0"><use href="#icon-loader-2"/></svg>
+{%- endmacro %}

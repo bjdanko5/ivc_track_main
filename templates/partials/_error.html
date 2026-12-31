@@ -1,0 +1,8 @@
+{#
+  Инлайн-сообщение об ошибке (сессия 1): статус 200 + частичный ответ,
+  т.к. HTMX по умолчанию не подменяет 4xx/5xx-тела. Переменные: error, track_id.
+#}
+<div data-toast="error" class="mt-4 p-3 text-sm text-red-800 bg-red-100 rounded-lg" role="alert">
+    {{ error }}
+    {% if track_id %}<div class="mt-1 text-xs text-red-700">Введённый номер: {{ track_id }}</div>{% endif %}
+</div>

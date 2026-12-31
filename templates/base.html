@@ -1,0 +1,38 @@
+{% from "macros/_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="ru" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ivc_track — отслеживание уведомлений{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/app.css') }}?v={{ ASSET_VERSION }}">
+    <script src="{{ url_for('static', path='/js/htmx.min.js') }}"></script>
+    <script src="{{ url_for('static', path='/js/flowbite.min.js') }}"></script>
+    <style>
+        /* HTMX-индикаторы: .htmx-indicator скрыт, пока идёт запрос (hx-indicator) */
+        .htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+        .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+    </style>
+</head>
+<body class="h-full bg-gray-50 text-gray-900 antialiased">
+    {% include "partials/_icon_sprite.html" %}
+    <header class="bg-white border-b border-gray-200">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-xl font-semibold text-gray-800">ivc_track</a>
+            <span class="text-sm text-gray-500">Отслеживание уведомлений АО «ИВЦ ЖКХ»</span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-2 py-8 sm:px-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="max-w-4xl mx-auto px-4 py-6 text-sm text-gray-500 border-t border-gray-200">
+        АО «ИВЦ ЖКХ» — сервис отслеживания отправлений
+    </footer>
+
+    {# Контейнер тостов (Flowbite): app.js создаёт здесь тосты. #}
+    <div id="toast-container" aria-live="polite"
+         class="fixed top-0 right-0 z-50 flex flex-col items-end p-4 space-y-3 w-full max-w-sm pointer-events-none"></div>
+</body>
+</html>
