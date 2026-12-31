@@ -1,0 +1,19 @@
+{
+    "name": "ivc-track-main-assets",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Сборка фронтенд-ассетов ivc_track_main (Tailwind CSS)",
+    "scripts": {
+        "build:css": "tailwindcss -i static/css/input.css -o static/css/app.css --minify",
+        "watch:css": "tailwindcss -i static/css/input.css -o static/css/app.css --watch"
+    },
+    "devDependencies": {
+        "tailwindcss": "^3.4.17",
+        "typescript": "^5.9.3",
+        "typescript-language-server": "^6.1.0"
+    },
+    "dependencies": {
+        "flowbite": "^5.0.0",
+        "htmx.org": "^2.0.11"
+    }
+}

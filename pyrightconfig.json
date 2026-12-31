@@ -1,0 +1,21 @@
+{
+    "typeCheckingMode": "strict",
+    "pythonVersion": "3.12",
+    "venvPath": ".",
+    "venv": ".venv",
+    "include": [
+        "app.py",
+        "config.py",
+        "modules",
+        "routes",
+        "tests"
+    ],
+    "exclude": [
+        ".venv",
+        "tmp",
+        "node_modules",
+        "static",
+        "templates",
+        "**/__pycache__"
+    ]
+}
