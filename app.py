@@ -140,3 +140,8 @@ app.state.templates = templates
 
 # Маршруты из routes/ (health, pages/, api/)
 register_routes(app)
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host=config.HOST, port=config.PORT)
