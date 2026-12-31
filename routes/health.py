@@ -30,7 +30,7 @@ async def healthz() -> dict[str, str]:
 
 @router.get("/health/detailed")
 async def health_detailed(request: Request) -> JSONResponse:
-    """Полный healthcheck: проверяет Redis (сессии таймера — сессия 2)."""
+    """Полный healthcheck: проверяет Redis (healthcheck/кэш отчётов)."""
     from routes.deps import get_redis
 
     result: dict[str, Any] = {

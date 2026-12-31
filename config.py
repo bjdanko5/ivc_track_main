@@ -104,25 +104,18 @@ LOG_NAME = _require_env("LOG_NAME")
 LOG_DIR = _require_env("LOG_DIR")
 
 # ============================================================
-#                    REDIS (сессии таймера, кэш отчётов)
+#                    REDIS (healthcheck, кэш отчётов)
 # ============================================================
 
 REDIS_HOST = _require_env("REDIS_HOST")
 REDIS_PORT = parse_int_env("REDIS_PORT")
 REDIS_DB = parse_int_env("REDIS_DB")
 
-# TTL ключей отслеживания/сессий в секундах
+# TTL ключей отслеживания в секундах
 REDIS_TTL = parse_int_env("REDIS_TTL")
 
 # Префиксы ключей
 TRACK_STATE_PREFIX = "track:state:"
-
-# ============================================================
-#                  ТАЙМАУТ СЕССИИ ОТСЛЕЖИВАНИЯ
-# ============================================================
-# Источник ivc_track: session_timeout = 90 секунд.
-
-SESSION_TIMEOUT = parse_int_env("SESSION_TIMEOUT")
 
 # ============================================================
 #              SOAP-СЕРВИС ОТСЛЕЖИВАНИЯ (ivc_track ws)
@@ -146,11 +139,3 @@ SOAP_OPERATION_TIMEOUT = parse_float_env("SOAP_OPERATION_TIMEOUT")
 
 ENG_DATE_FORMAT = "%m/%d/%Y %I:%M:%S %p"
 RUS_DATE_FORMAT = "%d.%m.%Y %H:%M:%S"
-
-# ============================================================
-#                  AI-ЧАТ (Mistral, сессия 3)
-# ============================================================
-# Пустая строка = чат недоступен (инлайн-сообщение); ключ не хардкодится.
-
-MISTRAL_API_KEY = _require_env_allow_empty("MISTRAL_API_KEY")
-MISTRAL_MODEL = os.getenv("MISTRAL_MODEL", "ministral-3b-latest")

@@ -3,11 +3,13 @@
 HTMX/JSON-эндпойнты ivc_track_main: сборка APIRouter пакета.
 
   track — POST /api/track (trackReport → partial-отчёт; сессия 1);
-  chat  — POST /api/chat  (Mistral → partial; сессия 3);
-  payments — журнал и обработка незавершённых платежей (сессия 2).
 
 Маршруты собираются в общий router; register_routes (routes/__init__.py)
 подключает его к приложению.
+
+❌ Решения оператора от 31.12.2026: AI-чат (POST /api/chat) и журнал
+платежей (GET /api/payments/log, POST /api/payments/reprocess) —
+не переносятся (бывшие сессии 2–4 исключены из объёма).
 """
 
 from fastapi import APIRouter

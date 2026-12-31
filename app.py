@@ -3,7 +3,7 @@
 Точка входа FastAPI-приложения ivc_track_main.
 
 Lifespan (паттерн ivc_pay/app.py):
-  startup  — подключение Redis (сессии таймера — сессия 2), SOAP-шлюз
+  startup  — подключение Redis (healthcheck/кэш — сессия 2), SOAP-шлюз
              отслеживания, фильтр access-лога uvicorn, лог конфигурации;
   shutdown — остановка фоновых задач, закрытие Redis.
 
@@ -60,7 +60,8 @@ async def lifespan(app: FastAPI):
     # STARTUP
     # ============================================================
     try:
-        # Подключение Redis (сессии таймера отслеживания — сессия 2 PLAN.md).
+        # Подключение Redis (healthcheck/кэш отчётов; сессии таймера
+        # исключены решением оператора от 31.12.2026).
         app.state.redis = aioredis.Redis(
             host=config.REDIS_HOST,
             port=config.REDIS_PORT,

@@ -11,6 +11,15 @@ HTMX partial-ответы, Tailwind + Flowbite).
 
 Источник: `/var/www/html/ivc_track` (Streamlit, ветка main).
 
+> **Решение оператора от 31.12.2026 (объём проекта сокращён):**
+> ИСКЛЮЧЕНО из переноса —
+> 1. **AI-чат Mistral** (бывшая сессия 3) — не переносить;
+> 2. **Таймаут сессии 90 с (Redis) + журнал update_payments.log +
+>    репроцессинг незавершённых платежей** (бывшая сессия 2) — не переносить;
+> 3. **Фоновый поллинг update_payments** (бывшая сессия 4) — не переносить.
+> Осталось: страница отслеживания уведомлений (SOAP trackReport).
+> Разделы ниже сохранены с пометкой исключения для истории решений.
+
 ---
 
 ## 1. Назначение и стек
@@ -18,7 +27,6 @@ HTMX partial-ответы, Tailwind + Flowbite).
 | Слои | Стек |
 |---|---|
 | Backend | **FastAPI** (async), uvicorn |
-| Хранилище | **Redis** (кэш trackReport, сессии таймера) |
 | Шаблоны | **Jinja2** |
 | Фронтенд | **Tailwind 3.4 + HTMX + Flowbite (free)** |
 | SOAP | zeep (шлюз `http://192.168.10.238/ivc_track/ws/ivc_track?wsdl`) |
@@ -29,15 +37,15 @@ HTMX partial-ответы, Tailwind + Flowbite).
    (15 знаков)» → SOAP `trackReport(trackID)` → отчёт «История передвижения»:
    шапка (л/с, адрес, ФИО, тип уведомления, отделение, внутр. номер) +
    таблица «Период / Статус» (дата из `%m/%d/%Y %I:%M:%S %p` в `%d.%m.%Y %H:%M:%S`).
-   Таймаут сессии 90 с.
-2. **AI-чат** (Mistral) на той же странице — вопрос о сервисе/разработчике,
-   ответ ≤60 символов, системный промпт из исходника.
-3. **Журнал update_payments** (страница `pages/yookassa_return_url.py` без
-   IdTran): последние 300 строк `update_payments.log` + обработка
-   незавершённых платежей (GetNotAcceptedTranYK → GetMagsYK → find_one →
-   AcceptPaymentYK / DeleteTransYK).
-4. **Фоновый поллинг** `update_payments.py` — цикл 60 с: те же незавершённые
-   платежи + запись в лог (аналог modules/polling в ivc_pay).
+
+~~2. **AI-чат** (Mistral) на той же странице~~ — ❌ **исключено решением
+оператора от 31.12.2026** (бывшая сессия 3).
+
+~~3. **Журнал update_payments** + обработка незавершённых платежей~~ — ❌
+**исключено решением оператора от 31.12.2026** (бывшая сессия 2).
+
+~~4. **Фоновый поллинг** `update_payments.py`~~ — ❌ **исключено решением
+оператора от 31.12.2026** (бывшая сессия 4).
 
 НЕ переносим: `pages/yookassa.py` и возврат ЮKassa с IdTran — это контур
 оплаты, уже реализованный в **ivc_pay** (§7 PLAN.md ivc_pay); дублировать
@@ -55,8 +63,8 @@ HTMX partial-ответы, Tailwind + Flowbite).
 
 ```
 ivc_track_main/
-├── app.py                    # FastAPI + lifespan (Redis, SOAP, поллинг)
-├── config.py                 # .env-конфиг (порт 8520, SOAP, Redis, таймаут)
+├── app.py                    # FastAPI + lifespan (Redis, SOAP)
+├── config.py                 # .env-конфиг (порт 8520, SOAP)
 ├── PLAN.md                   # этот файл
 ├── requirements.txt / pyrightconfig.json / tsconfig.json / package.json
 ├── modules/
@@ -65,8 +73,8 @@ ivc_track_main/
 │   │                         #   get_soap_service, call_soap_method (перенос из ivc_pay)
 │   ├── tracking/             # trackReport → данные отчёта (dataclass),
 │   │                         #   конвертация дат, валидация номера (15 цифр)
-│   ├── ai_chat/              # клиент Mistral + системный промпт (ленивый импорт)
-│   └── polling/              # фоновый поллинг update_payments (цикл 60 с)
+│   └── polling/              # ❌ ИСКЛЮЧЕНО решением оператора от 31.12.2026
+│                            #   (бывший фоновый поллинг update_payments)
 ├── routes/
 │   ├── __init__.py           # register_routes(app)
 │   ├── health.py             # GET /healthz, /health/detailed (Redis/SOAP)
@@ -75,9 +83,8 @@ ivc_track_main/
 │   │   └── track.py          # GET /            — страница отслеживания
 │   └── api/
 │       ├── track.py          # POST /api/track  — SOAP trackReport → partial
-│       ├── chat.py           # POST /api/chat   — Mistral → partial
-│       └── payments.py       # GET  /api/payments/log    — журнал (partial)
-│                            # POST /api/payments/reprocess — обработка незавершённых
+│       └── payments.py       # ❌ ИСКЛЮЧЕНО решением оператора от 31.12.2026
+│                            #   (журнал + репроцессинг, бывшая сессия 2)
 ├── templates/
 │   ├── base.html             # каркас (Tailwind, htmx, flowbite, тосты)
 │   ├── track.html            # страница отслеживания
@@ -91,6 +98,9 @@ ivc_track_main/
 ├── tests/                    # pytest + httpx2 TestClient + fakeredis
 └── docs/
 ```
+
+❌ AI-чат (бывший модуль `modules/ai_chat/`) — **исключено решением оператора
+от 31.12.2026**; в структуру не входит.
 
 ## 4. Соглашения по коду (по эталону ivc_pay)
 
@@ -116,63 +126,59 @@ ivc_track_main/
 - Номер отправления — ровно **15 цифр** (иначе ошибка «Введите 15-значный
   Номер отправления…»).
 - Дата в Статусах: `%m/%d/%Y %I:%M:%S %p` → вывод `%d.%m.%Y %H:%M:%S`.
-- Таймаут сессии: 90 с (`session_timeout`), до истечения показывать остаток.
-- AI-чат: Mistral, модель `ministral-3b-latest`, `MISTRAL_API_KEY` из env,
-  `safe_prompt=True`, ширина ответа ≤60 символов; системный промпт — из
-  `pages/ivc_track.py` (копируется дословно в modules/ai_chat/prompt.py).
-- update_payments: SOAP zkh_lk1 `http://192.168.10.128/zkh_lk1/ws/WebLK?wsdl`,
-  учётка `Администратор` + пустой пароль; методы GetNotAcceptedTranYK,
-  GetMagsYK, AcceptPaymentYK, DeleteTransYK; цикл 60 с; лог — файл
-  `update_payments.log` (ротация при >1 МБ: перезапись).
-- ЮKassa-платежи: `Payment.find_one` / `Configuration.configure` — библиотека
-  yookassa (в requirements НЕ добавлена; для переноса поллинга понадобится —
-  решить в сессии поллинга; alternativa: REST API ЮKassa через requests).
+- ~~Таймаут сессии: 90 с (`session_timeout`)~~ — ❌ исключено решением
+  оператора от 31.12.2026.
+- ~~AI-чат: Mistral, модель `ministral-3b-latest`…~~ — ❌ исключено решением
+  оператора от 31.12.2026.
+- ~~update_payments: SOAP zkh_lk1…~~ — ❌ исключено решением оператора
+  от 31.12.2026.
 
 ## 6. План сессий
 
-### Сессия 1 — каркас + страница отслеживания (текущая) ✅/⏳
+### Сессия 1 — каркас + страница отслеживания ✅ (выполнена)
 - PLAN.md, базовые модули: `logger_config`, `soap_client` (перенос из ivc_pay),
   `tracking` (валидация номера, trackReport, форматирование даты).
 - config.py: SOAP_URL/SOAP_USERNAME/SOAP_PASSWORD/таймауты, Redis,
-  SESSION_TIMEOUT=90, TRACKING_PORT=8520.
+  PORT=8520.
 - app.py: lifespan (Redis + SOAP), register_routes, Cache-Control no-cache,
   шаблоны/Jinja2, статика.
 - routes: health (+ detailed), pages/track, api/track.
 - templates: base.html, track.html, partials (_report/_error/_spinner);
-  статика: htmx.min.js + flowbite.min.js (скопированы), app.css сборка.
+  статика: htmx.min.js + flowbite.min.js, app.css сборка.
 - Тесты: healthz, /, POST /api/track (валидация 15 знаков, mock SOAP,
   формат даты).
 
-### Сессия 2 — таймаут сессии + журнал платежей
-- Redis-сессии таймера (90 с) + HTMX-поллинг остатка времени.
-- routes/api/payments.py: GET /api/payments/log (300 строк update_payments.log),
-  POST /api/payments/reprocess (GetNotAcceptedTranYK → … → DeleteTransYK).
+### ~~Сессия 2 — таймаут сессии + журнал платежей~~ ❌ ИСКЛЮЧЕНО
+Решение оператора от 31.12.2026: таймаут сессии 90 с, журнал
+update_payments.log и репроцессинг незавершённых платежей **не переносятся**.
 
-### Сессия 3 — AI-чат Mistral
-- modules/ai_chat (клиент + промпт из источника), routes/api/chat.
-- Блок чата на странице / (HTMX, частичный ответ).
+### ~~Сессия 3 — AI-чат Mistral~~ ❌ ИСКЛЮЧЕНО
+Решение оператора от 31.12.2026: AI-чат **не переносится**.
 
-### Сессия 4 — фоновый поллинг update_payments
-- modules/polling (цикл 60 с, ретраи, лог с ротацией >1 МБ).
-- Lifespan: старт/остановка; health/detailed — состояние поллинга.
-- Решить вопрос yookassa-библиотеки (pip-пакет vs REST ЮKassa).
+### ~~Сессия 4 — фоновый поллинг update_payments~~ ❌ ИСКЛЮЧЕНО
+Решение оператора от 31.12.2026: фоновый поллинг **не переносится**.
 
-### Сессия 5 — деплой и документация
+### Сессия 2 (новая нумерация) — деплой и документация
 - README.md проекта, run_dev.sh (опционально), docs/.
 - Прод-рестарт — по явной команде оператора.
 
 ## 7. Открытые вопросы
 
-1. yookassa для поллинга: пакет `yookassa` (как в источнике, есть в
-   requirements ivc_track) или REST ЮKassa через requests? Решение — сессия 4.
-2. Файл журнала `update_payments.log`: в источнике лежит в корне ivc_track
-   (продают systemd-скрипты). В новом стеке — каталог `logs/` ivc_track_main
-   (путь из config). Согласовать с оператором при сессии 2.
-3. AI-чат: `MISTRAL_API_KEY` обязателен (как в источнике: os.environ["…"]),
-   отсутствие ключа → инлайн-сообщение «Чат недоступен».
+1. ~~yookassa для поллинга: пакет `yookassa` или REST ЮKassa через requests?~~
+   — ❌ закрыт решением оператора от 31.12.2026 (поллинг исключён).
+2. ~~Файл журнала `update_payments.log`~~ — ❌ закрыт решением оператора
+   от 31.12.2026 (журнал исключён).
+3. ~~AI-чат: `MISTRAL_API_KEY`~~ — ❌ закрыт решением оператора от
+   31.12.2026 (AI-чат исключён).
+
+Открытых вопросов нет.
 
 ## 8. Журнал изменений
 
 - 31.12.2026 — PLAN.md создан; статика htmx.min.js/flowbite.min.js скопирована
   из ivc_pay. Сессия 1: модули soap_client/tracking, config, routes, шаблоны,
   тесты — см. коммиты.
+- 31.12.2026 — решение оператора: исключены AI-чат, таймаут сессии/журнал
+  update_payments, фоновый поллинг. Удалены SESSION_TIMEOUT/MISTRAL_* из
+  config.py и .env.example; Redis оставлен в стеке (healthcheck, сессии —
+  по мере необходимости). Пересчёт сессий: осталась сессия 2 (деплой).
